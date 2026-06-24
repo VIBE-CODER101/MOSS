@@ -1,7 +1,9 @@
 node_modules/
 dist/
-.DS_Store
-*.log
+release/
+bridge/dist/
 bridge/bin/
 bridge/obj/
+.DS_Store
+*.log
 *.user

@@ -13,6 +13,14 @@ let bridgeId = 0
 // ── Bridge ──
 
 function findBridge() {
+  // Production: bundled as extraResource next to app
+  const prodPath = path.join(process.resourcesPath, 'bridge', 'moss-bridge.exe')
+  if (fs.existsSync(prodPath)) return prodPath
+
+  // Dev: built from project
+  const devPath = path.join(__dirname, '..', 'bridge', 'dist', 'moss-bridge.exe')
+  if (fs.existsSync(devPath)) return devPath
+
   const candidates = [
     path.join(__dirname, '..', 'bridge', 'bin', 'Debug', 'net8.0-windows', 'moss-bridge.exe'),
     path.join(__dirname, '..', 'bridge', 'bin', 'Release', 'net8.0-windows', 'moss-bridge.exe'),

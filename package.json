@@ -5,9 +5,47 @@
   "private": true,
   "scripts": {
     "dev": "concurrently \"vite --port 5173\" \"node electron/wait-for-dev.js && electron .\"",
-    "build": "vite build",
+    "build:renderer": "vite build",
+    "build:bridge": "dotnet publish bridge/moss-bridge.csproj -c Release -o bridge/dist --self-contained -r win-x64 && node scripts/copy-deps.js",
+    "build": "npm run build:renderer && npm run build:bridge && electron-builder --win portable",
+    "build:installer": "npm run build:renderer && npm run build:bridge && electron-builder --win nsis",
     "start": "electron .",
     "bridge": "dotnet run --project bridge"
+  },
+  "build": {
+    "appId": "com.moss.executor",
+    "productName": "MOSS",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bridge/dist",
+        "to": "bridge",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": null,
+      "uninstallerIcon": null
+    },
+    "portable": {
+      "artifactName": "MOSS-${version}-portable.exe"
+    }
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -17,6 +55,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.2",
     "electron": "^28.3.3",
+    "electron-builder": "^26.15.3",
     "vite": "^5.4.14"
   }
 }
